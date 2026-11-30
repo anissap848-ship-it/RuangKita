@@ -7,19 +7,84 @@ use Illuminate\Http\Request;
 
 class RuangController extends Controller
 {
+    // GET: Menampilkan semua ruang
     public function index()
     {
-        return response()->json(Ruang::all(), 200);
+        $ruangs = Ruang::all();
+
+        return response()->json([
+            'message' => 'Daftar ruang berhasil diambil',
+            'data' => $ruangs
+        ], 200);
     }
 
+    // POST: Menambahkan ruang baru
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama' => 'required|string',
-            'kapasitas' => 'required|integer',
-            'harga_per_jam' => 'required|numeric'
+            'nama' => 'required|string|max:255',
+            'kapasitas' => 'required|integer|min:1',
+            'fasilitas' => 'nullable|array',
+            'fasilitas.*' => 'string',
+            'harga_per_jam' => 'required|numeric|min:0',
         ]);
 
-        return response()->json(Ruang::create($validated), 201);
+        $ruang = Ruang::create($validated);
+
+        return response()->json([
+            'message' => 'Ruang berhasil ditambahkan',
+            'data' => $ruang
+        ], 201);
+    }
+
+    // GET: Menampilkan detail ruang
+    public function show($id)
+    {
+        $ruang = Ruang::findOrFail($id);
+
+        return response()->json([
+            'message' => 'Detail ruang berhasil diambil',
+            'data' => $ruang
+        ], 200);
+    }
+
+    // PUT/PATCH: Mengubah data ruang
+    public function update(Request $request, $id)
+    {
+        $ruang = Ruang::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama' => 'sometimes|required|string|max:255',
+            'kapasitas' => 'sometimes|required|integer|min:1',
+            'fasilitas' => 'nullable|array',
+            'fasilitas.*' => 'string',
+            'harga_per_jam' => 'sometimes|required|numeric|min:0',
+        ]);
+
+        $ruang->update($validated);
+
+        return response()->json([
+            'message' => 'Ruang berhasil diperbarui',
+            'data' => $ruang
+        ], 200);
+    }
+
+    // DELETE: Menghapus ruang
+    public function destroy($id)
+    {
+        $ruang = Ruang::findOrFail($id);
+
+        try {
+            $ruang->delete();
+
+            return response()->json([
+                'message' => 'Ruang berhasil dihapus'
+            ], 200);
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            return response()->json([
+                'message' => 'Ruang tidak dapat dihapus karena masih memiliki data booking'
+            ], 409);
+        }
     }
 }

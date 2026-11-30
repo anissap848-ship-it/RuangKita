@@ -15,7 +15,7 @@ CMD ["php", "artisan", "test"]
 # Stage 3: Final (untuk production)
 FROM base AS final
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --prefer-dist
+RUN composer install --no-scripts --prefer-dist
 COPY . .
 RUN composer dump-autoload --optimize \
     && chown -R www-data:www-data storage bootstrap/cache
