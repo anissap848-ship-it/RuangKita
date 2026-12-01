@@ -87,4 +87,21 @@ class RuangController extends Controller
             ], 409);
         }
     }
+
+    // GET: Mengecek ketersediaan ruang berdasarkan tanggal
+    public function ketersediaan(Request $request, $id)
+    {
+        $tanggal = $request->query('tanggal', now()->format('Y-m-d'));
+
+        $bookings = \App\Models\Booking::where('ruang_id', $id)
+            ->where('status', 'aktif')
+            ->whereDate('waktu_mulai', $tanggal)
+            ->get(['waktu_mulai', 'waktu_selesai']);
+
+        return response()->json([
+            'ruang_id' => (int) $id,
+            'tanggal' => $tanggal,
+            'jadwal_terpakai' => $bookings
+        ], 200);
+    }
 }
