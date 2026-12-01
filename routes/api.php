@@ -15,3 +15,5 @@ Route::post('/bookings/{booking}/cancel', [
     BookingController::class,
     'cancel'
 ]);
+
+Route::get('/ruang/{id}/ketersediaan', [RuangController::class, 'ketersediaan']);
